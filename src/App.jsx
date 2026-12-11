@@ -9,6 +9,7 @@ import {
   Focus,
   Github,
   ImageDown,
+  ImagePlus,
   Linkedin,
   Loader2,
   Menu,
@@ -19,6 +20,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { clamp } from './utils/color';
+import { extractPaletteFromFile, isSupportedLocalImageFile } from './utils/localImage';
 import { extractPalette, toDisplayColor } from './utils/palette';
 
 const TARGET_PALETTE_SIZE = 8;
@@ -27,7 +29,7 @@ const DEDUPE_DISTANCE = 42;
 
 const DEDUPE_SENSITIVITY = {
   low: 60,
-  medium: 42,
+  medium: DEDUPE_DISTANCE,
   high: 25,
 };
 
@@ -89,9 +91,14 @@ function getVideoSamplePoint(event, video) {
 function App() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const uploadedImageUrlRef = useRef(null);
   const streamRef = useRef(null);
   const intervalRef = useRef(null);
+  const cameraRequestRef = useRef(0);
   const [cameraState, setCameraState] = useState('idle');
+  const [uploadedImageUrl, setUploadedImageUrl] = useState(null);
+  const [isImageLoading, setIsImageLoading] = useState(false);
   const [palette, setPalette] = useState(defaultPalette);
   const [copiedHex, setCopiedHex] = useState('');
   const [message, setMessage] = useState('Ready to discover color');
@@ -113,13 +120,14 @@ function App() {
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showLicenseModal, setShowLicenseModal] = useState(false);
-  const [paletteSize, setPaletteSize] = useState(8);
+  const [paletteSize, setPaletteSize] = useState(TARGET_PALETTE_SIZE);
   const [colorFormat, setColorFormat] = useState('hex-rgb');
   const [autoSave, setAutoSave] = useState(false);
   const [dedupeSensitivity, setDedupeSensitivity] = useState('medium');
 
   const isCameraActive = cameraState === 'active';
   const isStarting = cameraState === 'starting';
+  const showUploadedImage = Boolean(uploadedImageUrl) && !isCameraActive;
 
   useEffect(() => {
     if (showTutorial) {
@@ -138,6 +146,7 @@ function App() {
   }, [cameraState]);
 
   const stopCamera = useCallback(() => {
+    cameraRequestRef.current += 1;
     window.clearInterval(intervalRef.current);
     intervalRef.current = null;
 
@@ -151,6 +160,46 @@ function App() {
     setCameraState('idle');
     setMessage('Ready to discover color');
   }, []);
+
+  const replaceUploadedImageUrl = useCallback((url) => {
+    if (uploadedImageUrlRef.current) URL.revokeObjectURL(uploadedImageUrlRef.current);
+    uploadedImageUrlRef.current = url;
+    setUploadedImageUrl(url);
+  }, []);
+
+  const handleImageSelect = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || isImageLoading) return;
+
+    stopCamera();
+    setSampleMarker(null);
+    setIsImageLoading(true);
+    setMessage('Reading image...');
+
+    try {
+      replaceUploadedImageUrl(isSupportedLocalImageFile(file) ? URL.createObjectURL(file) : null);
+      const next = await extractPaletteFromFile(file, {
+        canvas: canvasRef.current,
+        targetSize: paletteSize,
+        dedupeDistance: DEDUPE_SENSITIVITY[dedupeSensitivity],
+      });
+      if (fileInputRef.current !== input) return;
+
+      setPalette(next.slice(0, paletteSize));
+      setMessage(next.length
+        ? `Palette extracted from ${file.name} (${next.length} colors)`
+        : 'No distinct colors found in this image.');
+    } catch (error) {
+      if (fileInputRef.current !== input) return;
+
+      setMessage(error.message);
+      replaceUploadedImageUrl(null);
+    } finally {
+      if (fileInputRef.current === input) setIsImageLoading(false);
+    }
+  };
 
   const analyzeFrame = useCallback(() => {
     if (!videoRef.current || !canvasRef.current || videoRef.current.readyState < 2) return;
@@ -180,6 +229,7 @@ function App() {
       return;
     }
 
+    const requestId = ++cameraRequestRef.current;
     setCameraState('starting');
     setMessage('Waiting for camera permission...');
 
@@ -194,25 +244,34 @@ function App() {
         audio: false,
       });
 
+      if (requestId !== cameraRequestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = stream;
       const video = videoRef.current;
       video.srcObject = stream;
       await video.play();
+      if (requestId !== cameraRequestRef.current) return;
 
       const actualWidth = video.videoWidth;
       const actualHeight = video.videoHeight;
       setActualResolution(`${actualWidth}x${actualHeight}`);
 
+      replaceUploadedImageUrl(null);
       setCameraState('active');
       setMessage(`Camera active at ${actualWidth}x${actualHeight}`);
       analyzeFrame();
       window.clearInterval(intervalRef.current);
       intervalRef.current = window.setInterval(analyzeFrame, ANALYSIS_INTERVAL);
     } catch (error) {
+      if (requestId !== cameraRequestRef.current) return;
+
       setCameraState('error');
       setMessage(error?.name === 'NotAllowedError' ? 'Camera permission was denied.' : 'Could not start the camera.');
     }
-  }, [analyzeFrame]);
+  }, [analyzeFrame, replaceUploadedImageUrl, resolution]);
 
   const toggleCamera = () => {
     if (isCameraActive || isStarting) {
@@ -323,8 +382,13 @@ function App() {
 
   useEffect(() => {
     return () => {
+      cameraRequestRef.current += 1;
       window.clearInterval(intervalRef.current);
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      if (uploadedImageUrlRef.current) {
+        URL.revokeObjectURL(uploadedImageUrlRef.current);
+        uploadedImageUrlRef.current = null;
+      }
     };
   }, []);
 
@@ -335,17 +399,33 @@ function App() {
         className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${
           isCameraActive ? 'scale-100 opacity-100' : 'opacity-0'
         }`}
+        hidden={showUploadedImage && !isStarting}
         playsInline
         muted
         onClick={sampleFromVideo}
         aria-label="Live camera feed"
       />
 
-      {!isCameraActive && (
+      {showUploadedImage && (
+        <img
+          src={uploadedImageUrl}
+          alt="Uploaded image for palette extraction"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+
+      {!isCameraActive && !showUploadedImage && (
         <div className="absolute inset-0 bg-black" />
       )}
 
       <canvas ref={canvasRef} className="hidden" />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handleImageSelect}
+        hidden
+      />
 
       {sampleMarker && (
         <div
@@ -424,7 +504,10 @@ function App() {
                               setResolution(e.target.value);
                               if (isCameraActive) {
                                 stopCamera();
-                                setTimeout(() => startCamera(), 100);
+                                const requestId = cameraRequestRef.current;
+                                setTimeout(() => {
+                                  if (requestId === cameraRequestRef.current) startCamera();
+                                }, 100);
                               }
                             }}
                             className="glass-button w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-white outline-none backdrop-blur-xl transition hover:bg-white/10 focus:border-white/30 focus:bg-white/15 sm:px-4 sm:py-3 sm:text-sm"
@@ -464,7 +547,7 @@ function App() {
                               value={paletteSize}
                               onChange={(e) => {
                                 setPaletteSize(parseInt(e.target.value));
-                                if (!isCameraActive) {
+                                if (!isCameraActive && !uploadedImageUrl) {
                                   setPalette(defaultPalette.slice(0, parseInt(e.target.value)));
                                 }
                               }}
@@ -493,7 +576,7 @@ function App() {
                             </select>
                             <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                           </div>
-                          <p className="mt-2 text-[10px] text-white/50 sm:text-xs">Applies during live camera analysis</p>
+                          <p className="mt-2 text-[10px] text-white/50 sm:text-xs">Applies when extracting a palette</p>
                         </div>
                       </div>
                     )}
@@ -981,7 +1064,9 @@ function App() {
                 <span className={`h-2 w-2 shrink-0 rounded-full ${status.tone} ${status.pulse ? 'animate-breathe' : ''}`} />
                 <span className="truncate text-[11px] font-semibold text-white/78">{status.label}</span>
               </div>
-              <span className="shrink-0 text-[10px] font-semibold text-white/44">{capturedAt ? `Saved ${capturedAt}` : 'Tap video to pick'}</span>
+              {!showUploadedImage && (
+                <span className="shrink-0 text-[10px] font-semibold text-white/44">{capturedAt ? `Saved ${capturedAt}` : 'Tap video to pick'}</span>
+              )}
             </div>
 
             {showExportPopup && (
@@ -997,7 +1082,7 @@ function App() {
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 px-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/48 sm:text-[10px] md:text-[11px]">
                   <Focus size={10} sm:size={12} />
-                  <span>Live palette</span>
+                  <span>{showUploadedImage ? 'Image palette' : 'Live palette'}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 sm:gap-2">
@@ -1021,11 +1106,24 @@ function App() {
                   </button>
 
                   <button
+                    className="glass-button inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[10px] font-bold text-white transition hover:bg-white/18 active:scale-[0.98] disabled:opacity-50 sm:h-9 sm:px-3 sm:text-xs md:h-11 md:gap-2 md:px-4 md:text-sm"
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isImageLoading}
+                    aria-label="Upload image"
+                  >
+                    <ImagePlus size={13} className="sm:w-[15px] md:w-[17px]" />
+                    <span className="sm:hidden">Upload</span>
+                    <span className="hidden sm:inline">Upload image</span>
+                  </button>
+
+                  <button
                     className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[10px] font-extrabold text-black shadow-glow transition active:scale-[0.98] sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs md:h-11 md:gap-2 md:px-5 md:text-sm ${
                       isCameraActive || isStarting ? 'bg-white' : 'bg-[#f5f2e8]'
                     }`}
                     type="button"
                     onClick={toggleCamera}
+                    disabled={isImageLoading}
                   >
                     {isStarting ? <Loader2 className="animate-spin" size={13} /> : isCameraActive ? <CameraOff size={13} /> : <Camera size={13} />}
                     <span className="hidden sm:inline md:inline">{isCameraActive || isStarting ? 'Stop Camera' : 'Start Camera'}</span>
@@ -1073,16 +1171,22 @@ function App() {
                 })}
               </div>
 
-              <div className="mt-2 flex items-center justify-between gap-2 px-0.5 text-[10px] font-semibold text-white/46 sm:text-xs">
-                <span className="inline-flex items-center gap-1">
-                  <MousePointer2 size={11} />
-                  Click or tap the camera feed to pin a color
-                </span>
-                <span className="hidden sm:inline-flex sm:items-center sm:gap-1.5">
-                  <Download size={12} />
-                  {capturedAt ? `Last capture ${capturedAt}` : 'PNG capture ready'}
-                </span>
-              </div>
+              <p role="status" aria-live={isCameraActive ? 'off' : 'polite'} className="mt-2 break-words px-0.5 text-xs font-semibold text-white/80">
+                {message}
+              </p>
+
+              {!showUploadedImage && (
+                <div className="mt-2 flex items-center justify-between gap-2 px-0.5 text-[10px] font-semibold text-white/46 sm:text-xs">
+                  <span className="inline-flex items-center gap-1">
+                    <MousePointer2 size={11} />
+                    Click or tap the camera feed to pin a color
+                  </span>
+                  <span className="hidden sm:inline-flex sm:items-center sm:gap-1.5">
+                    <Download size={12} />
+                    {capturedAt ? `Last capture ${capturedAt}` : 'PNG capture ready'}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
