@@ -75,6 +75,8 @@ One-click Copy
 
 ◉ Real-time Palette Extraction
 
+◉ Local Image Upload — extract palettes from PNG, JPEG, or WebP files, fully client-side
+
 ◉ Smart Similar-Color Filtering
 
 ◉ Glassmorphism Interface
