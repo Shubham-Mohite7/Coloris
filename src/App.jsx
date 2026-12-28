@@ -670,7 +670,7 @@ function App() {
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" sm:width="18" sm:height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/90">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/90">
                             <circle cx="12" cy="12" r="3"></circle>
                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                           </svg>
@@ -909,7 +909,7 @@ function App() {
                   </div>
                   <div className="border-b border-white/10 pb-3">
                     <h4 className="font-semibold text-white mb-2">2. Local Storage</h4>
-                    <p className="text-white/70 leading-relaxed">Saved color palettes are stored exclusively in your browser's localStorage. This data remains on your device and is never accessed by or transmitted to our servers.</p>
+                    <p className="text-white/70 leading-relaxed">Saved color palettes are stored exclusively in your browser&apos;s localStorage. This data remains on your device and is never accessed by or transmitted to our servers.</p>
                   </div>
                   <div className="border-b border-white/10 pb-3">
                     <h4 className="font-semibold text-white mb-2">3. Camera Permissions</h4>
@@ -921,7 +921,7 @@ function App() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-white mb-2">5. Data Retention & Deletion</h4>
-                    <p className="text-white/70 leading-relaxed">You may delete all saved palettes at any time through the application's settings. Clearing browser data will remove all locally stored information.</p>
+                    <p className="text-white/70 leading-relaxed">You may delete all saved palettes at any time through the application&apos;s settings. Clearing browser data will remove all locally stored information.</p>
                   </div>
                   <p className="text-xs text-white/40 pt-2">Effective Date: July 6, 2026 | Version: 1.0</p>
                 </div>
@@ -954,9 +954,9 @@ function App() {
                 <div className="space-y-4 text-sm text-white/80">
                   <p><strong className="text-white">MIT License</strong></p>
                   <p className="text-xs">Copyright (c) 2026 Shubham Mohite</p>
-                  <p className="text-xs">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+                  <p className="text-xs">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
                   <p className="text-xs">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
-                  <p className="text-xs">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</p>
+                  <p className="text-xs">THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</p>
                 </div>
               </div>
             </div>
