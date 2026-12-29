@@ -488,10 +488,10 @@ function App() {
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <Camera size={16} sm:size={18} />
+                          <Camera size={16} className="sm:h-[18px] sm:w-[18px]" />
                           <span className="font-medium text-sm sm:text-base">Camera Controls</span>
                         </div>
-                        <ChevronDown size={14} sm:size={16} className={`transition-transform ${isCameraControlsOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={14} className={`sm:h-[16px] sm:w-[16px] transition-transform ${isCameraControlsOpen ? 'rotate-180' : ''}`} />
                       </div>
                     </button>
                     {isCameraControlsOpen && (
@@ -517,7 +517,7 @@ function App() {
                             <option value="1080p">1080p (1920x1080)</option>
                             <option value="4K">4K (3840x2160)</option>
                           </select>
-                          <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
+                          <ChevronDown size={14} className="sm:h-[16px] sm:w-[16px] pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                         </div>
                         {actualResolution && (
                           <p className="mt-2 text-[10px] text-white/50 sm:text-xs">
@@ -532,10 +532,10 @@ function App() {
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <Focus size={16} sm:size={18} />
+                          <Focus size={16} className="sm:h-[18px] sm:w-[18px]" />
                           <span className="font-medium text-sm sm:text-base">Palette Settings</span>
                         </div>
-                        <ChevronDown size={14} sm:size={16} className={`transition-transform ${isPaletteSettingsOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={14} className={`sm:h-[16px] sm:w-[16px] transition-transform ${isPaletteSettingsOpen ? 'rotate-180' : ''}`} />
                       </div>
                     </button>
                     {isPaletteSettingsOpen && (
@@ -559,7 +559,7 @@ function App() {
                               <option value={10}>10 colors</option>
                               <option value={12}>12 colors</option>
                             </select>
-                            <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
+                            <ChevronDown size={14} className="sm:h-[16px] sm:w-[16px] pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                           </div>
                         </div>
                         <div>
@@ -574,7 +574,7 @@ function App() {
                               <option value="medium">Medium (balanced)</option>
                               <option value="high">High (more diverse)</option>
                             </select>
-                            <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
+                            <ChevronDown size={14} className="sm:h-[16px] sm:w-[16px] pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                           </div>
                           <p className="mt-2 text-[10px] text-white/50 sm:text-xs">Applies when extracting a palette</p>
                         </div>
@@ -586,10 +586,10 @@ function App() {
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <Download size={16} sm:size={18} />
+                          <Download size={16} className="sm:h-[18px] sm:w-[18px]" />
                           <span className="font-medium text-sm sm:text-base">Export Options</span>
                         </div>
-                        <ChevronDown size={14} sm:size={16} className={`transition-transform ${isExportOptionsOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={14} className={`sm:h-[16px] sm:w-[16px] transition-transform ${isExportOptionsOpen ? 'rotate-180' : ''}`} />
                       </div>
                     </button>
                     {isExportOptionsOpen && (
@@ -607,7 +607,7 @@ function App() {
                                 <option key={sp.id} value={sp.id}>{sp.name}</option>
                               ))}
                             </select>
-                            <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
+                            <ChevronDown size={14} className="sm:h-[16px] sm:w-[16px] pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                           </div>
                         </div>
                         <button
@@ -670,13 +670,13 @@ function App() {
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" sm:width="18" sm:height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/90">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/90 sm:h-[18px] sm:w-[18px]">
                             <circle cx="12" cy="12" r="3"></circle>
                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                           </svg>
                           <span className="font-medium text-sm sm:text-base">Preferences</span>
                         </div>
-                        <ChevronDown size={14} sm:size={16} className={`transition-transform ${isPreferencesOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={14} className={`sm:h-[16px] sm:w-[16px] transition-transform ${isPreferencesOpen ? 'rotate-180' : ''}`} />
                       </div>
                     </button>
                     {isPreferencesOpen && (
@@ -694,7 +694,7 @@ function App() {
                               <option value="rgb">RGB only</option>
                               <option value="hsl">HSL</option>
                             </select>
-                            <ChevronDown size={14} sm:size={16} className="pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
+                            <ChevronDown size={14} className="sm:h-[16px] sm:w-[16px] pointer-events-none absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50" />
                           </div>
                         </div>
                         <div className="flex items-center justify-between">
@@ -793,7 +793,7 @@ function App() {
                       className="glass-button flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
                       aria-label="GitHub"
                     >
-                      <Github size={16} sm:size={18} />
+                      <Github size={16} className="sm:h-[18px] sm:w-[18px]" />
                     </a>
                     <a
                       href="https://x.com/zuckify"
@@ -802,7 +802,7 @@ function App() {
                       className="glass-button flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
                       aria-label="X (Twitter)"
                     >
-                      <X size={16} sm:size={18} />
+                      <X size={16} className="sm:h-[18px] sm:w-[18px]" />
                     </a>
                     <a
                       href="https://www.linkedin.com/in/elite-shubham"
@@ -811,7 +811,7 @@ function App() {
                       className="glass-button flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
                       aria-label="LinkedIn"
                     >
-                      <Linkedin size={16} sm:size={18} />
+                      <Linkedin size={16} className="sm:h-[18px] sm:w-[18px]" />
                     </a>
                     <a
                       href="https://www.mohite.online"
@@ -820,7 +820,7 @@ function App() {
                       className="glass-button flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
                       aria-label="Portfolio"
                     >
-                      <Globe size={16} sm:size={18} />
+                      <Globe size={16} className="sm:h-[18px] sm:w-[18px]" />
                     </a>
                   </div>
                   <p className="mt-3 text-center text-[9px] text-white/30 sm:text-[10px]">Coloris by Shubham</p>
@@ -909,7 +909,7 @@ function App() {
                   </div>
                   <div className="border-b border-white/10 pb-3">
                     <h4 className="font-semibold text-white mb-2">2. Local Storage</h4>
-                    <p className="text-white/70 leading-relaxed">Saved color palettes are stored exclusively in your browser's localStorage. This data remains on your device and is never accessed by or transmitted to our servers.</p>
+                    <p className="text-white/70 leading-relaxed">Saved color palettes are stored exclusively in your browser&apos;s localStorage. This data remains on your device and is never accessed by or transmitted to our servers.</p>
                   </div>
                   <div className="border-b border-white/10 pb-3">
                     <h4 className="font-semibold text-white mb-2">3. Camera Permissions</h4>
@@ -921,7 +921,7 @@ function App() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-white mb-2">5. Data Retention & Deletion</h4>
-                    <p className="text-white/70 leading-relaxed">You may delete all saved palettes at any time through the application's settings. Clearing browser data will remove all locally stored information.</p>
+                    <p className="text-white/70 leading-relaxed">You may delete all saved palettes at any time through the application&apos;s settings. Clearing browser data will remove all locally stored information.</p>
                   </div>
                   <p className="text-xs text-white/40 pt-2">Effective Date: July 6, 2026 | Version: 1.0</p>
                 </div>
@@ -954,9 +954,9 @@ function App() {
                 <div className="space-y-4 text-sm text-white/80">
                   <p><strong className="text-white">MIT License</strong></p>
                   <p className="text-xs">Copyright (c) 2026 Shubham Mohite</p>
-                  <p className="text-xs">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+                  <p className="text-xs">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
                   <p className="text-xs">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
-                  <p className="text-xs">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</p>
+                  <p className="text-xs">THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</p>
                 </div>
               </div>
             </div>
@@ -1081,7 +1081,7 @@ function App() {
             <div className="glass-panel rounded-[20px] p-2 sm:rounded-[24px] sm:p-2.5 md:rounded-[28px] md:p-3">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 px-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/48 sm:text-[10px] md:text-[11px]">
-                  <Focus size={10} sm:size={12} />
+                  <Focus size={10} className="sm:h-[12px] sm:w-[12px]" />
                   <span>{showUploadedImage ? 'Image palette' : 'Live palette'}</span>
                 </div>
 
