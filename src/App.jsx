@@ -19,7 +19,7 @@ import {
   X,
   Globe,
 } from 'lucide-react';
-import { clamp } from './utils/color';
+import { clamp, contrastLevel, contrastRatio } from './utils/color';
 import { extractPaletteFromFile, isSupportedLocalImageFile } from './utils/localImage';
 import { extractPalette, toDisplayColor } from './utils/palette';
 
@@ -51,6 +51,32 @@ const defaultPalette = [
 
 function getLuminance({ r, g, b }) {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+
+function ContrastBadges({ color, id }) {
+  const comparisons = [
+    { label: 'Black', hex: '#000', textColor: { r: 0, g: 0, b: 0 } },
+    { label: 'White', hex: '#fff', textColor: { r: 255, g: 255, b: 255 } },
+  ];
+
+  return (
+    <span
+      id={id}
+      className="mt-2 grid gap-0.5 rounded-md border border-black/10 bg-white p-1.5 text-[10px] leading-snug text-black"
+      title="WCAG 2.2 normal-text contrast; ratings use the unrounded ratio"
+    >
+      <span className="font-bold">WCAG text contrast</span>
+      {comparisons.map(({ label, hex, textColor }) => {
+        const ratio = contrastRatio(color, textColor);
+        return (
+          <span key={label} className="flex flex-wrap items-baseline justify-between gap-x-1">
+            <span className="font-medium"><span className="sr-only">{label} </span>{hex}</span>
+            <span className="whitespace-nowrap font-bold">{ratio.toFixed(2)}:1 {contrastLevel(ratio)}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 function getVideoSamplePoint(event, video) {
@@ -852,7 +878,7 @@ function App() {
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {selectedPalette.colors.map((color) => {
+                  {selectedPalette.colors.map((color, index) => {
                     const displayColor = toDisplayColor(color, colorFormat);
                     const darkText = getLuminance(displayColor) > 0.62;
                     return (
@@ -862,12 +888,15 @@ function App() {
                         type="button"
                         onClick={() => copyColor(color)}
                         style={{ backgroundColor: color.hex }}
+                        aria-label={`Copy ${color.hex}`}
+                        aria-describedby={`saved-contrast-${index}`}
                       >
                         <div className={`relative z-10 ${darkText ? 'text-black' : 'text-white/95'}`}>
                           <p className="text-sm font-bold uppercase">{displayColor.displayValue}</p>
                           {(colorFormat === 'hex-rgb' || colorFormat === 'hex') && (
                             <p className={`mt-1 text-xs ${darkText ? 'text-black/62' : 'text-white/80'}`}>RGB {color.rgb}</p>
                           )}
+                          <ContrastBadges color={displayColor} id={`saved-contrast-${index}`} />
                         </div>
                         <div className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full ${darkText ? 'bg-black/12' : 'bg-black/30'}`}>
                           {copiedHex === color.hex ? <Check size={12} /> : <Copy size={11} />}
@@ -1132,7 +1161,7 @@ function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+              <div className="grid max-h-[55dvh] grid-cols-2 gap-2 overflow-y-auto max-md:max-h-[min(55dvh,max(64px,calc(100dvh_-_220px)))] sm:max-md:max-h-[min(55dvh,max(64px,calc(100dvh_-_260px)))] sm:gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                 {palette.map((color, index) => {
                   const displayColor = toDisplayColor(color, colorFormat);
                   const darkText = getLuminance(displayColor) > 0.62;
@@ -1144,6 +1173,7 @@ function App() {
                       onClick={() => copyColor(color)}
                       style={{ backgroundColor: color.hex }}
                       aria-label={`Copy ${color.hex}`}
+                      aria-describedby={`palette-contrast-${index}`}
                     >
                       <div className={`relative z-10 flex h-full flex-col justify-between ${darkText ? 'text-black' : 'text-white/95'}`}>
                         <div className="flex items-center justify-between gap-2">
@@ -1164,6 +1194,7 @@ function App() {
                           {(colorFormat === 'hex-rgb' || colorFormat === 'hex') && (
                             <p className={`mt-0.5 text-[9px] font-bold sm:text-[10px] md:text-xs ${darkText ? 'text-black/62' : 'text-white/80'}`}>RGB {color.rgb}</p>
                           )}
+                          <ContrastBadges color={displayColor} id={`palette-contrast-${index}`} />
                         </div>
                       </div>
                     </button>
